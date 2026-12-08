@@ -27,6 +27,18 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
+      - name: Patch vite config for build
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "vite.config.ts";
+            if (fs.existsSync(p)) {
+              let c = fs.readFileSync(p, "utf8");
+              c = c.replace(/VitePWA\([\s\S]*?\)/g, "[]");
+              fs.writeFileSync(p, c);
+            }
+          '
+
       - name: Build web app
         run: npx vite build
 
