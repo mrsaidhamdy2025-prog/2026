@@ -1,0 +1,12 @@
+{
+  "appId": "com.alnaggarmetal.calculator",
+  "appName": "النجار للمعادن",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0b111d"
+  }
+}

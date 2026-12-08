@@ -1,0 +1,6 @@
+{
+  "name": "النجار لحاسبة المعادن | AL NAGGAR METAL CALCULATOR",
+  "description": "حاسبة هندسية وتجارية متكاملة لحساب أوزان ومساحات وتكاليف المعادن والقطاعات الإنشائية، مع استوديو رسم وإفراد ثنائي وثلاثي الأبعاد وتصدير DXF وPDF وExcel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
