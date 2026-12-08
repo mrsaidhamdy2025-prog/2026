@@ -28,7 +28,7 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Build web app
-        run: npm run build
+        run: npx vite build
 
       - name: Add and sync Android
         run: |
