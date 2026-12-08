@@ -1,0 +1,54 @@
+workflows:
+  android-capacitor-apk:
+    name: Al-Naggar Metal Calculator (Android APK)
+    max_build_duration: 30
+    instance_type: linux_x2
+    environment:
+      node: 22.14.0
+      java: 21
+      vars:
+        PACKAGE_NAME: "com.alnaggarmetal.calculator"
+    scripts:
+      - name: Install Node dependencies
+        script: |
+          npm install
+      - name: Build Vite PWA and sync Capacitor Android
+        script: |
+          npm run build
+          npx cap sync android
+      - name: Build and Sign Android APKs
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BUILD_TOOLS_DIR=$(ls -d "$SDK_DIR/build-tools/"* | sort -V | tail -n 1)
+          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED_APK="app/build/outputs/apk/release/AlNaggar-Metal-Calculator-release.apk"
+          if [ -f "$UNSIGNED_APK" ] && [ -n "$BUILD_TOOLS_DIR" ]; then
+            keytool -genkeypair -v \
+              -keystore release-temp.jks \
+              -alias alnaggar \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass AlNaggar2026 -keypass AlNaggar2026 \
+              -dname "CN=Said Al-Naggar, O=Al-Naggar Metal, C=EG"
+            "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" app-release-aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" sign \
+              --ks release-temp.jks \
+              --ks-key-alias alnaggar \
+              --ks-pass pass:AlNaggar2026 \
+              --key-pass pass:AlNaggar2026 \
+              --out "$SIGNED_APK" \
+              app-release-aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" verify "$SIGNED_APK"
+          fi
+    artifacts:
+      - android/app/build/outputs/apk/release/AlNaggar-Metal-Calculator-release.apk
+      - android/app/build/outputs/apk/debug/app-debug.apk
+    publishing:
+      email:
+        recipients:
+          - mr.saidhamdy2025@gmail.com
+        notify:
+          success: true
+          failure: true
